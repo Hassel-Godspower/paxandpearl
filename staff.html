@@ -145,26 +145,19 @@
     <section id="tab-consult" hidden>
       <div class="card">
         <h2>Consultation</h2>
-        <p class="muted">Health information. Only record what the client tells you, and keep it private.</p>
+        <p class="muted">Health information. Only forms the client has submitted are shown here, and it is private.</p>
         <label>Client (search by phone or name)<input id="kSearch" type="search"></label>
         <div class="list" id="kResults" style="margin-top:10px"></div>
         <p id="kChosen" class="muted"></p>
       </div>
       <div class="card hidden" id="kPanel">
-        <h2>Forms for this visit</h2>
+        <h2>Submitted consultation</h2>
+        <p class="muted">Forms are completed by the client. Open a submitted form to read the answers, then attach a staff member to each booked service.</p>
         <label>Visit<select id="kVisit"></select></label>
-        <div id="kDecisions" style="margin:10px 0"></div>
-        <div id="kForms" class="opts" style="margin-bottom:10px"></div>
-        <div id="kQuestions"></div>
-        <div class="consent hidden" id="kConsent">
-          <h3>Consent &amp; acknowledgement</h3>
-          <div id="kConsentText"></div>
-          <div class="row" style="margin-top:10px">
-            <label class="opts" style="min-width:100%"><input type="checkbox" id="kAgree"> The client has read and agrees to the statements above.</label>
-            <label>Client's typed name (signature)<input id="kSignName" maxlength="120"></label>
-          </div>
-        </div>
-        <div class="row" style="margin-top:12px"><button class="primary" id="kSave" type="button">Save consultation</button></div>
+        <div id="kSubmitted" style="margin-top:12px"></div>
+        <div id="kAnswers" style="margin-top:10px"></div>
+        <div id="kStaff" style="margin-top:14px"></div>
+        <div id="kDecisions" style="margin:14px 0"></div>
         <p class="msg" id="kMsg"></p>
       </div>
     </section>
@@ -368,98 +361,73 @@ $("cConsults").addEventListener("click", async e => {
   } catch (err) { msg($("ceMsg"), err.message, false); }
 });
 
-/* ---------- consultations ---------- */
-let kTimer, kForm = { client: null, forms: [], answers: {} };
+/* ---------- consultations (submitted by the client) ---------- */
+let kTimer, kConsultList = [], kStaffList = [];
 $("kSearch").addEventListener("input", () => { clearTimeout(kTimer); kTimer = setTimeout(() => findClients($("kSearch").value, "kResults", pickConsultClient), 250); });
 function pickConsultClient(c) { openConsult(c.id, c); }
 async function openConsult(clientId, clientObj) {
   if (!can("clinical")) return;
   showTab("consult");
-  let r;
-  try { r = await api(`/api/staff?action=client&id=${encodeURIComponent(clientObj?.id || clientId)}`); } catch (e) { return msg($("kMsg"), e.message, false); }
-  const c = r.client;
-  kForm.client = c; kForm.forms = [];
-  $("kChosen").textContent = `Client: ${c.full_name} (${c.phone})`;
-  $("kResults").innerHTML = "";
-  $("kPanel").classList.remove("hidden");
-  const forms = [...state.forms].sort((a, b) => (b.key === SHARED_KEY) - (a.key === SHARED_KEY));
-  $("kForms").innerHTML = forms.map(f => `<label class="opts"><input type="checkbox" value="${esc(f.key)}"> ${esc(f.title)}${f.key === SHARED_KEY ? " (once per visit, first)" : ""}</label>`).join("");
-  const visits = (r.visits || []).filter(v => v.purpose !== "inquiry" && v.status !== "cancelled");
-  $("kVisit").innerHTML = `<option value="">Choose the visit</option>` + visits.map(v => `<option value="${esc(v.id)}">${esc(v.visit_date)} · ${esc((v.services || []).map(formTitle).join(", ") || PURPOSE[v.purpose] || v.purpose)}</option>`).join("");
-  $("kDecisions").innerHTML = "";
-  $("kQuestions").innerHTML = ""; $("kConsent").classList.add("hidden"); $("kSignName").value = ""; $("kAgree").checked = false;
-  msg($("kMsg"), "", true);
-}
-$("kVisit").addEventListener("change", loadDecisions);
-$("kForms").addEventListener("change", () => {
-  const chosen = [...$("kForms").querySelectorAll("input:checked")].map(i => i.value);
-  kForm.forms = chosen;
-  renderQuestions();
-});
-function renderQuestions() {
-  const picked = state.forms.filter(f => kForm.forms.includes(f.key));
-  $("kQuestions").innerHTML = picked.map(f => `
-    <div class="card" data-form="${f.key}">
-      <h2>${esc(f.title)}</h2>
-      ${f.sections.map(s => `<h3 style="margin-top:12px">${esc(s.title)}</h3>${s.fields.map(q => fieldHtml(f.key, q)).join("")}`).join("")}
-    </div>`).join("");
-  $("kConsentText").innerHTML = picked.flatMap(f => f.consent || []).map(t => `<p>• ${esc(t)}</p>`).join("");
-  $("kConsent").classList.toggle("hidden", !picked.length);
-  refreshVisibility();
-}
-function fieldHtml(fk, q) {
-  const id = `${fk}__${q.key}`;
-  const when = q.when ? ` data-when-key="${esc(q.when.key)}" data-when-equals="${esc(q.when.equals ?? "")}" data-when-includes="${esc(q.when.includes ?? "")}"` : "";
-  let input = "";
-  if (q.type === "yesno") input = `<div class="opts">${["Yes", "No"].map(v => `<label class="opts"><input type="radio" name="${id}" value="${v}"> ${v}</label>`).join("")}</div>`;
-  else if (q.type === "choice") input = `<div class="opts">${q.options.map(v => `<label class="opts"><input type="radio" name="${id}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div>`;
-  else if (q.type === "multi") input = `<div class="opts">${q.options.map(v => `<label class="opts"><input type="checkbox" name="${id}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div>`;
-  else if (q.type === "textarea") input = `<textarea id="${id}" maxlength="2000"></textarea>`;
-  else input = `<input id="${id}" maxlength="2000">`;
-  return `<div class="q" data-key="${q.key}" data-form="${fk}"${when}><span class="lbl">${esc(q.label)}</span>${input}</div>`;
-}
-function collectAnswers(fk) {
-  const out = {};
-  document.querySelectorAll(`.q[data-form="${fk}"]`).forEach(q => {
-    const key = q.dataset.key, id = `${fk}__${key}`;
-    const radios = q.querySelectorAll('input[type="radio"]');
-    const checks = q.querySelectorAll('input[type="checkbox"]');
-    if (radios.length) { const r = [...radios].find(x => x.checked); out[key] = r ? r.value : undefined; }
-    else if (checks.length) out[key] = [...checks].filter(x => x.checked).map(x => x.value);
-    else { const el = $(id); out[key] = el ? el.value : undefined; }
-  });
-  return out;
-}
-function refreshVisibility() {
-  kForm.forms.forEach(fk => {
-    const answers = collectAnswers(fk);
-    document.querySelectorAll(`.q[data-form="${fk}"][data-when-key]`).forEach(q => {
-      const got = answers[q.dataset.whenKey];
-      const eq = q.dataset.whenEquals, inc = q.dataset.whenIncludes;
-      const show = eq ? got === eq : inc ? Array.isArray(got) && got.includes(inc) : true;
-      q.classList.toggle("hidden", !show);
-    });
-  });
-}
-$("kQuestions").addEventListener("change", refreshVisibility);
-$("kQuestions").addEventListener("input", refreshVisibility);
-
-$("kSave").addEventListener("click", async () => {
-  if (!kForm.client) return msg($("kMsg"), "Choose a client first.", false);
-  if (!kForm.forms.length) return msg($("kMsg"), "Choose at least one form.", false);
-  if (!$("kVisit").value) return msg($("kMsg"), "Choose the visit first.", false);
-  const answers = {};
-  kForm.forms.forEach(fk => { answers[fk] = collectAnswers(fk); });
   try {
-    const r = await api("/api/staff?action=consultation", { method: "POST", body: {
-      client_id: kForm.client.id, visit_id: $("kVisit").value, form_keys: kForm.forms, answers,
-      consent: { confirmed: $("kAgree").checked, name: $("kSignName").value }
-    } });
-    msg($("kMsg"), "Consultation saved.", true);
-    $("kQuestions").innerHTML = ""; $("kForms").querySelectorAll("input").forEach(i => i.checked = false);
-    kForm.forms = []; $("kConsent").classList.add("hidden"); $("kPanel").classList.add("hidden");
-    return r;
+    const [r, staff] = await Promise.all([
+      api(`/api/staff?action=client&id=${encodeURIComponent(clientObj?.id || clientId)}`),
+      api("/api/staff?action=staff-list")
+    ]);
+    kConsultList = r.consultations || []; kStaffList = staff.staff || [];
+    $("kChosen").textContent = `Client: ${r.client.full_name} (${r.client.phone})`;
+    $("kResults").innerHTML = "";
+    $("kPanel").classList.remove("hidden");
+    const visits = (r.visits || []).filter(v => v.purpose !== "inquiry" && v.status !== "cancelled");
+    $("kVisit").innerHTML = `<option value="">Choose the visit</option>` + visits.map(v => `<option value="${esc(v.id)}">${esc(v.visit_date)} · ${esc((v.services || []).map(formTitle).join(", ") || PURPOSE[v.purpose] || v.purpose)}</option>`).join("");
+    msg($("kMsg"), "", true);
+    showVisitRecord("");
   } catch (e) { msg($("kMsg"), e.message, false); }
+}
+function showVisitRecord(vid) {
+  $("kAnswers").innerHTML = "";
+  renderSubmitted(vid);
+  loadDecisions();
+  renderStaffAssign(vid);
+}
+$("kVisit").addEventListener("change", () => showVisitRecord($("kVisit").value));
+function renderSubmitted(vid) {
+  const list = kConsultList.filter(k => k.visit_id === vid);
+  $("kSubmitted").innerHTML = !vid ? `<p class="muted">Choose a visit.</p>`
+    : list.length ? list.map(k => `<div class="q"><span class="lbl">${esc(new Date(k.created_at).toLocaleString("en-NG", { timeZone: LAGOS }))} · ${esc((k.services || []).map(formTitle).join(", "))}</span><small class="muted">Signed as ${esc(k.consent_name)}</small><div class="row"><button class="ghost" type="button" data-view="${esc(k.id)}">View answers</button></div></div>`).join("")
+    : `<p class="muted">The client has not submitted a consultation for this visit yet.</p>`;
+}
+$("kSubmitted").addEventListener("click", async e => {
+  const b = e.target.closest("[data-view]"); if (!b) return;
+  try {
+    const r = await api(`/api/staff?action=consultation&id=${encodeURIComponent(b.dataset.view)}`);
+    const byService = new Map();
+    r.responses.filter(x => !x.question_key.startsWith("consent_")).forEach(x => {
+      if (!byService.has(x.service)) byService.set(x.service, []);
+      byService.get(x.service).push(x);
+    });
+    $("kAnswers").innerHTML = [...byService].map(([svc, rows]) => `<div class="card"><h3>${esc(formTitle(svc))}</h3>${rows.map(x => `<p><strong>${esc(x.question_text)}</strong><br>${esc(x.answer || "—")}</p>`).join("")}</div>`).join("");
+  } catch (err) { msg($("kMsg"), err.message, false); }
+});
+async function renderStaffAssign(vid) {
+  const box = $("kStaff");
+  if (!vid) { box.innerHTML = ""; return; }
+  try {
+    const r = await api(`/api/staff?action=visit-services&visit_id=${encodeURIComponent(vid)}`);
+    if (!r.services.length) { box.innerHTML = `<p class="muted">No services booked on this visit.</p>`; return; }
+    const opts = kStaffList.map(s => `<option value="${esc(s.user_id)}">${esc(s.full_name)} (${esc(ROLE_NAMES[s.role] || s.role)})</option>`).join("");
+    box.innerHTML = `<h3>Staff for each booked service</h3>` + r.services.map(s => `<div class="q"><span class="lbl">${esc(formTitle(s.service_key))}</span><select data-staff-vs="${esc(s.id)}"><option value="">Choose staff</option>${opts}</select></div>`).join("") + `<div class="row"><button class="primary" id="kSaveStaff" type="button">Save staff</button></div>`;
+    r.services.forEach(s => { if (s.staff_user_id) box.querySelector(`[data-staff-vs="${s.id}"]`).value = s.staff_user_id; });
+  } catch (e) { msg($("kMsg"), e.message, false); }
+}
+$("kStaff").addEventListener("click", async e => {
+  if (e.target.id !== "kSaveStaff") return;
+  const selects = [...$("kStaff").querySelectorAll("select[data-staff-vs]")];
+  if (selects.some(sel => !sel.value)) return msg($("kMsg"), "Choose a staff member for every booked service.", false);
+  const assignments = selects.map(sel => ({ visit_service_id: sel.dataset.staffVs, staff_user_id: sel.value }));
+  try {
+    await api("/api/staff?action=visit-service-staff", { method: "POST", body: { visit_id: $("kVisit").value, assignments } });
+    msg($("kMsg"), "Staff saved for each service.", true);
+  } catch (err) { msg($("kMsg"), err.message, false); }
 });
 
 /* ---------- decisions and enquiries ---------- */
