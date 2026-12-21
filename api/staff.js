@@ -5,7 +5,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { admin, send, methodGuard, normalizePhone, isEmail, lagosToday } from "./_lib/util.js";
 import { requireStaff, can, audit, PERMS } from "./_lib/staff.js";
-import { FORMS, formList, checkAnswers, FORM_KEYS, SHARED_FORM, SERVICE_KEYS, ENQUIRY_CATEGORIES, ENQUIRY_STATUSES } from "./_lib/ops-forms.js";
+import { FORMS, formList, checkAnswers, FORM_KEYS, SHARED_FORM, SERVICE_KEYS, SERVICES, ENQUIRY_CATEGORIES, ENQUIRY_STATUSES, duplicateConcepts } from "./_lib/ops-forms.js";
 
 const VISIT_PURPOSES = ["inquiry", "booking", "walk_in", "follow_up"];
 const VISIT_STATUSES = ["arrived", "in_service", "completed", "cancelled", "no_show"];
@@ -303,6 +303,31 @@ const routes = {
     }
   },
 
+  "GET services": {
+    perm: "register",
+    run: async ({ res }) => send(res, 200, {
+      services: SERVICE_KEYS.map((key) => ({ key, ...SERVICES[key] }))
+    })
+  },
+
+  "POST visit-services": {
+    perm: "register",
+    run: async ({ me, body, res, db }) => {
+      const visit = await loadVisit(db, body.visit_id);
+      if (!visit) return send(res, 404, { error: "Visit not found." });
+      if (archivedVisit(visit)) return send(res, 403, { error: "This visit is closed." });
+      if (visit.purpose === "inquiry") return send(res, 400, { error: "Convert the inquiry to a booking first." });
+      const keys = parseServices(body.services);
+      if (keys === null || !keys.length) return send(res, 400, { error: "Choose at least one service." });
+      const { data: existing } = await db.from("visit_services").select("service_key").eq("visit_id", visit.id);
+      const have = new Set((existing || []).map((r) => r.service_key));
+      const added = keys.filter((k) => !have.has(k));
+      await addServices(db, visit, added);
+      await audit(db, me.user.id, "visit.services_added", "visit", visit.id, { count: added.length });
+      send(res, 200, { added });
+    }
+  },
+
   "GET visit-services": {
     perm: "clinical",
     run: async ({ res, db, query }) => {
@@ -366,6 +391,8 @@ const routes = {
       if (!UUID_RE.test(String(body.client_id || ""))) return send(res, 400, { error: "Choose a client first." });
       const formKeys = Array.isArray(body.form_keys) ? [...new Set(body.form_keys)] : [];
       if (!formKeys.length || formKeys.some((k) => !FORM_KEYS.includes(k))) return send(res, 400, { error: "Choose at least one consultation form." });
+      const overlap = duplicateConcepts(formKeys);
+      if (overlap.length) return send(res, 400, { error: "Some questions would be asked twice. Please refresh and try again." });
       const consentName = clean(body.consent?.name, 120);
       if (body.consent?.confirmed !== true) return send(res, 400, { error: "The client must tick the consent box." });
       if (!consentName || consentName.length < 2) return send(res, 400, { error: "Enter the client's typed name as signature." });
