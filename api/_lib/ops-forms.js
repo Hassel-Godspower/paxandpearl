@@ -1,185 +1,153 @@
-// Consultation forms, transcribed from the Pax & Pearl paper forms (the source of truth).
-// Each form has a version. Changing wording means a new version, so old records keep the wording they were signed with.
-// Health items and the consent wording must be checked by a qualified practitioner before real use.
-// Client contact details (name, phone, email, date of birth, address, emergency contact) are stored once on the client record, not per form.
+// Consultation questions for the Pax & Pearl client consultation.
+// Wording: the paper forms where they exist, the client demo wording otherwise. Changing wording means a new version.
+// Rule: each question has a concept. A concept is asked once per visit, so general health sits in the shared section
+// and service sections only ask what is specific to that service. duplicateConcepts() enforces this on save.
+// Health items and consent wording must be checked by a qualified practitioner before real use.
+// Client contact details are stored once on the client record, not per form.
 
-const yesno = (key, label, extra = {}) => ({ key, label, type: "yesno", required: true, ...extra });
-const text = (key, label, extra = {}) => ({ key, label, type: "text", ...extra });
-const area = (key, label, extra = {}) => ({ key, label, type: "textarea", ...extra });
+const yesno = (key, label, extra = {}) => ({ key, label, type: "yesno", required: true, concept: key, ...extra });
+const text = (key, label, extra = {}) => ({ key, label, type: "text", concept: key, ...extra });
+const area = (key, label, extra = {}) => ({ key, label, type: "textarea", concept: key, ...extra });
+const choice = (key, label, options, extra = {}) => ({ key, label, type: "choice", options, required: true, concept: key, ...extra });
 
-export const FORMS = {
-  massage: {
-    title: "Massage Consultation Form",
-    version: 1,
-    sections: [
-      {
-        title: "Health history",
-        fields: [
-          text("medical_conditions", "Medical conditions"),
-          text("medications", "Current medications"),
-          text("allergies", "Allergies"),
-          text("surgeries_injuries", "Recent surgeries / injuries"),
-          yesno("pregnancy", "Pregnancy status"),
-          yesno("knee_pain", "Do you have knee pain?")
-        ]
-      },
-      {
-        title: "Massage preferences",
-        fields: [
-          text("massage_type", "Preferred massage type"),
-          { key: "pressure", label: "Pressure preference", type: "choice", options: ["Light", "Medium", "Firm"], required: true },
-          text("focus_areas", "Areas to focus on"),
-          text("avoid_areas", "Areas to avoid")
-        ]
-      }
-    ],
-    consent: ["I confirm that the information provided is accurate and I consent to receiving massage therapy services."]
-  },
+const CONSENT_CONSOLIDATED = "I confirm that the information provided is accurate, I have had the opportunity to ask questions, and I consent to the selected treatment(s) and relevant aftercare guidance.";
+const SHARED_FORM = "shared_screening";
 
-  skin_tag: {
-    title: "Skin Tag Removal Consultation Form",
-    version: 1,
-    sections: [
-      {
-        title: "Medical history",
-        fields: [
-          yesno("allergies", "Do you have any allergies?"),
-          text("allergy_details", "If yes, please specify", { when: { key: "allergies", equals: "Yes" }, required: true }),
-          yesno("pregnant_breastfeeding", "Are you pregnant or breastfeeding?"),
-          yesno("diabetes", "Do you have diabetes?"),
-          yesno("keloid_history", "Do you have a history of keloid scarring?"),
-          yesno("skin_conditions", "Do you have any skin conditions or infections?"),
-          yesno("medications", "Are you currently taking any medications?"),
-          text("medication_list", "If yes, please list", { when: { key: "medications", equals: "Yes" }, required: true }),
-          yesno("previous_removal", "Have you had skin tag removal before?")
-        ]
-      },
-      {
-        title: "Skin tag details",
-        fields: [
-          text("tag_location", "Location(s) of skin tag(s)"),
-          text("tag_duration", "How long have you had the skin tag(s)?"),
-          yesno("pain_irritation_bleeding", "Any pain, irritation, or bleeding?"),
-          area("additional_notes", "Additional notes")
-        ]
-      }
-    ],
-    consent: [
-      "I confirm that the information provided above is accurate and complete.",
-      "I understand that results may vary and multiple sessions may be required.",
-      "I understand the possible side effects including redness, swelling, scabbing, or temporary skin discoloration.",
-      "I consent to the skin tag removal procedure and agree to follow all aftercare instructions provided."
-    ]
-  },
+const form = (title, sections, consent = [CONSENT_CONSOLIDATED], extra = {}) => ({ title, version: 1, sections, consent, ...extra });
 
-  microneedling: {
-    title: "Microneedling Consultation Form",
-    version: 1,
-    sections: [
-      {
-        title: "Medical history",
-        fields: [
-          yesno("pregnant_breastfeeding", "Are you pregnant or breastfeeding?"),
-          yesno("allergies", "Do you have any allergies?"),
-          yesno("vitamin_c_allergy", "Are you allergic to Vitamin C?"),
-          yesno("retin_a_medications", "Are you currently using Retin-A, Accutane, or other skin medications?"),
-          yesno("keloid_history", "Do you have a history of keloid scarring?"),
-          yesno("active_skin_conditions", "Do you have active acne, eczema, psoriasis, herpes, warts or active skin infections?"),
-          yesno("active_sore", "Do you have any active sore today?"),
-          text("active_sore_details", "If yes, please specify", { when: { key: "active_sore", equals: "Yes" }, required: true }),
-          yesno("diabetes", "Do you have diabetes?"),
-          yesno("recent_treatments", "Have you had waxing, Botox, fillers, or chemical peels in the past 2 weeks?"),
-          text("recent_treatments_when", "If yes, specify when", { when: { key: "recent_treatments", equals: "Yes" }, required: true }),
-          yesno("doctor_care", "Are you currently under a doctor's care for any skin condition?"),
-          text("last_facial", "When was your last facial treatment?"),
-          yesno("exfoliating_products", "Are you currently using Retin-A, Accutane, or exfoliating products?")
-        ]
-      },
-      {
-        title: "Skin concerns",
-        fields: [
-          {
-            key: "skin_concerns", label: "Skin concerns (tick all that apply)", type: "multi",
-            options: ["Acne Scars", "Fine Lines & Wrinkles", "Hyperpigmentation", "Uneven Skin Texture", "Enlarged Pores", "Stretch Marks", "Hair Loss/Scalp Treatment", "Other"]
-          },
-          text("other_concern", "Other concern", { when: { key: "skin_concerns", includes: "Other" }, required: true })
-        ]
-      }
-    ],
-    consent: [
-      "I understand that microneedling is a cosmetic procedure and results may vary.",
-      "I understand that redness, mild swelling, peeling, and sensitivity may occur after treatment.",
-      "I confirm that I have disclosed all relevant medical information.",
-      "I consent to receiving microneedling treatment from Pax and Pearl Body Works."
-    ]
-  },
-
-  spa: {
-    title: "Spa Consultation Form",
-    version: 1,
-    // NOTE: the consent wording on the original Spa form was not legible in the photo.
-    // Replace this statement with the exact wording from the paper form before go-live.
-    consent: ["I confirm that the information provided is accurate."],
-    sections: [
-      {
-        title: "Treatment information",
-        fields: [
-          text("service_requested", "Service(s) requested", { required: true }),
-          yesno("had_treatment_before", "Have you had this treatment before?"),
-          area("skincare_body_concerns", "What are your skincare / body care concerns?")
-        ]
-      },
-      {
-        title: "Medical history",
-        fields: [
-          { key: "conditions", label: "Please tick any condition that applies to you", type: "multi",
-            options: ["Pregnancy", "High Blood Pressure", "Heart Condition", "Diabetes", "Skin Allergies"] }
-        ]
-      }
-    ]
-  },
-
-  // Shared screening, asked once per visit before any service form. Taken from the spec's shared questionnaire,
-  // not from the paper forms, so it is marked as a proposal until a practitioner approves the wording.
-  shared_screening: {
-    title: "Shared Health Screening",
-    version: 1,
-    proposal: true,
-    sections: [
-      {
-        title: "General health",
-        fields: [
-          yesno("medical_conditions", "Do you have any medical conditions we should know about?"),
-          text("medical_conditions_details", "Please describe the medical condition(s)", { required: true, when: { key: "medical_conditions", equals: "Yes" } }),
-          yesno("medications", "Are you currently taking any medications?"),
-          text("medications_details", "Please list the medication(s)", { required: true, when: { key: "medications", equals: "Yes" } }),
-          yesno("allergies", "Do you have any allergies or sensitivities?"),
-          text("allergies_details", "What do you react to, and what is the reaction?", { required: true, when: { key: "allergies", equals: "Yes" } }),
-          { key: "pregnancy", label: "Are you pregnant or breastfeeding?", type: "choice", options: ["Yes", "No", "Not applicable", "Prefer not to say"], required: true },
-          yesno("recent_surgery", "Have you had any recent surgery, medical procedure or injury?"),
-          text("recent_surgery_details", "Affected area and date", { required: true, when: { key: "recent_surgery", equals: "Yes" } }),
-          yesno("skin_irritation", "Do you have any current skin irritation, infection or open wounds?"),
-          text("skin_irritation_details", "Affected area", { required: true, when: { key: "skin_irritation", equals: "Yes" } }),
-          area("therapist_note", "Is there anything else your therapist should know? (optional)")
-        ]
-      }
-    ],
-    consent: [
-      "I confirm that these answers are accurate. I understand they are screening information, not medical clearance, and that a qualified practitioner decides whether treatment is appropriate."
-    ]
-  }
+/** Services a client can book, with the card wording from the demo. */
+export const SERVICES = {
+  massage: { label: "Massage", description: "Massage preferences, areas to focus on and areas to avoid." },
+  facial: { label: "Facial", description: "Skin type, current routine and any active irritation." },
+  chemical_peel: { label: "Chemical Peel", description: "Recent exfoliation/peels, retinoids and skin sensitivity." },
+  microneedling: { label: "Microneedling", description: "Keloid history, active skin conditions and recent procedures." },
+  skin_tag: { label: "Skin Tag Removal", description: "Location and duration of skin tags; pain, irritation or bleeding." },
+  waxing: { label: "Waxing", description: "Treatment area and recent skin irritation or retinoid use." },
+  body_scrub: { label: "Body Scrub", description: "Skin sensitivity, allergies and areas to avoid." },
+  other: { label: "Other Treatment", description: "Tell us briefly what you are booking." }
 };
 
-export const SHARED_FORM = "shared_screening";
-// Service keys a client can book. Each one maps to its paper form (same key).
-export const SERVICE_KEYS = Object.keys(FORMS).filter((k) => k !== SHARED_FORM);
+export const FORMS = {
+  // Asked once per visit, at the end of the consultation.
+  [SHARED_FORM]: form("General Health & Safety", [
+    {
+      title: "General health & safety",
+      fields: [
+        yesno("allergy", "Any allergies or sensitivities we should know about?", { concept: "allergy" }),
+        text("allergy_details", "Please specify", { required: true, when: { key: "allergy", equals: "Yes" }, concept: "allergy_details" }),
+        yesno("medical", "Any relevant medical condition, medication, pregnancy or recent procedure?", { concept: "medical" }),
+        text("medical_details", "Please specify", { required: true, when: { key: "medical", equals: "Yes" }, concept: "medical_details" }),
+        yesno("active_skin", "Any current skin irritation, infection, herpes, eczema or open wounds?", { concept: "active_skin" }),
+        text("active_skin_details", "Please specify", { required: true, when: { key: "active_skin", equals: "Yes" }, concept: "active_skin_details" }),
+        area("therapist_note", "Anything else your therapist should know?", { concept: "therapist_note" })
+      ]
+    }
+  ], [CONSENT_CONSOLIDATED], { proposal: true }),
+
+  massage: form("Massage Consultation", [
+    {
+      title: "Massage",
+      fields: [
+        text("massage_type", "Preferred massage type", { concept: "massage_type" }),
+        choice("pressure", "Massage pressure", ["Light", "Medium", "Firm"]),
+        text("focus_areas", "Areas to focus on", { concept: "focus_areas" }),
+        text("avoid_areas", "Areas to avoid", { concept: "avoid_areas" }),
+        yesno("knee_pain", "Do you have knee pain?", { concept: "knee_pain" })
+      ]
+    }
+  ], ["I confirm that the information provided is accurate and I consent to receiving massage therapy services."]),
+
+  facial: form("Facial Consultation", [
+    {
+      title: "Facial",
+      fields: [
+        choice("skin_concern", "Main skin concern", ["Acne", "Pigmentation", "Dryness", "Sensitivity", "Other"]),
+        text("skincare_products", "Current skincare products (optional)", { required: false, concept: "skincare_products" })
+      ]
+    }
+  ]),
+
+  chemical_peel: form("Chemical Peel Consultation", [], [CONSENT_CONSOLIDATED]),
+
+  microneedling: form("Microneedling Consultation", [
+    {
+      title: "Microneedling",
+      fields: [
+        yesno("keloid", "History of keloid scarring?", { concept: "keloid" }),
+        yesno("recent_procedure", "Recent peel, waxing or injectables?", { concept: "recent_procedure" }),
+        text("recent_procedure_when", "When?", { required: true, when: { key: "recent_procedure", equals: "Yes" }, concept: "recent_procedure_when" })
+      ]
+    }
+  ], [
+    "I understand that microneedling is a cosmetic procedure and results may vary.",
+    "I understand that redness, mild swelling, peeling, and sensitivity may occur after treatment.",
+    "I confirm that I have disclosed all relevant medical information.",
+    "I consent to receiving microneedling treatment from Pax and Pearl Body Works."
+  ]),
+
+  skin_tag: form("Skin Tag Removal Consultation", [
+    {
+      title: "Skin tag",
+      fields: [
+        text("tag_location", "Where are the skin tag(s)?", { concept: "tag_location" }),
+        text("tag_duration", "How long have you had it?", { concept: "tag_duration" }),
+        yesno("pain_irritation_bleeding", "Any pain, irritation or bleeding?", { concept: "pain_irritation_bleeding" }),
+        yesno("previous_removal", "Have you had skin tag removal before?", { concept: "previous_removal" })
+      ]
+    }
+  ], [
+    "I confirm that the information provided above is accurate and complete.",
+    "I understand that results may vary and multiple sessions may be required.",
+    "I understand the possible side effects including redness, swelling, scabbing, or temporary skin discoloration.",
+    "I consent to the skin tag removal procedure and agree to follow all aftercare instructions provided."
+  ]),
+
+  waxing: form("Waxing Consultation", [
+    {
+      title: "Waxing",
+      fields: [
+        text("treatment_area", "Treatment area", { concept: "treatment_area" }),
+        yesno("retinoid_use", "Using retinoids or skin medication on the area?", { concept: "retinoid_use" })
+      ]
+    }
+  ]),
+
+  body_scrub: form("Body Scrub Consultation", [], [CONSENT_CONSOLIDATED]),
+
+  other: form("Other Treatment Consultation", [
+    {
+      title: "Other treatment",
+      fields: [
+        area("other_description", "Tell us briefly what you are booking.", { concept: "other_description" })
+      ]
+    }
+  ])
+};
+
+export const FORM_KEYS = Object.keys(FORMS);
+export const SERVICE_KEYS = FORM_KEYS.filter((k) => k !== SHARED_FORM);
 export const ENQUIRY_CATEGORIES = ["Massage", "Facial treatment", "Skin treatment", "Body treatment", "Pricing", "Packages", "Other"];
 export const ENQUIRY_STATUSES = ["open", "pending", "resolved", "converted"];
-export const FORM_KEYS = Object.keys(FORMS);
+export { SHARED_FORM };
 
 /** Form definitions for the browser (no server-only data). */
 export function formList() {
   return FORM_KEYS.map((key) => ({ key, ...FORMS[key] }));
+}
+
+/** Concepts asked more than once across the chosen forms. Empty when the no-repeat rule holds. */
+export function duplicateConcepts(formKeys) {
+  const seen = new Map();
+  for (const key of formKeys) {
+    for (const section of FORMS[key]?.sections || []) {
+      for (const field of section.fields) {
+        const c = field.concept || field.key;
+        if (!seen.has(c)) seen.set(c, new Set());
+        seen.get(c).add(key);
+      }
+    }
+  }
+  return [...seen].filter(([, forms]) => forms.size > 1).map(([c]) => c);
 }
 
 const isVisible = (field, answers) => {
