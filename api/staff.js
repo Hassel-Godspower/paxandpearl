@@ -144,7 +144,7 @@ const routes = {
       let consultations = null;
       if (can(me.role, "clinical")) {
         const { data } = await db.from("consultations")
-          .select("id, services, consent_name, created_at")
+          .select("id, visit_id, services, consent_name, created_at")
           .eq("client_id", client.id).order("created_at", { ascending: false }).limit(50);
         consultations = data || [];
       }
@@ -328,21 +328,70 @@ const routes = {
     }
   },
 
+  "GET staff-list": {
+    perm: "clinical",
+    run: async ({ res, db }) => {
+      const { data, error } = await db.from("staff_roles").select("user_id, full_name, role").eq("active", true).order("full_name");
+      if (error) throw error;
+      send(res, 200, { staff: data || [] });
+    }
+  },
+
+  "POST visit-service-staff": {
+    perm: "clinical",
+    run: async ({ me, body, res, db }) => {
+      const visit = await loadVisit(db, body.visit_id);
+      if (!visit) return send(res, 404, { error: "Visit not found." });
+      const closed = closedFor(me, visit);
+      if (closed) return send(res, 403, { error: closed });
+      const assignments = Array.isArray(body.assignments) ? body.assignments : [];
+      if (!assignments.length) return send(res, 400, { error: "Choose staff for at least one service." });
+
+      const { data: staffRows } = await db.from("staff_roles").select("user_id").eq("active", true);
+      const activeStaff = new Set((staffRows || []).map((r) => r.user_id));
+      const { data: services } = await db.from("visit_services").select("id, visit_id, service_key").eq("visit_id", visit.id);
+      const ownServices = new Map((services || []).map((r) => [r.id, r]));
+
+      const changes = [];
+      for (const a of assignments) {
+        const row = ownServices.get(a.visit_service_id);
+        if (!row) return send(res, 400, { error: "One of the services is not on this visit." });
+        if (!activeStaff.has(a.staff_user_id)) return send(res, 400, { error: "Choose an active staff member for each service." });
+        changes.push({ row, staff: a.staff_user_id });
+      }
+      const now = new Date().toISOString();
+      for (const c of changes) {
+        const { error } = await db.from("visit_services").update({ staff_user_id: c.staff, updated_at: now }).eq("id", c.row.id);
+        if (error) throw error;
+      }
+      await audit(db, me.user.id, "service.staff_assigned", "visit", visit.id, { services: changes.map((c) => c.row.service_key) });
+      send(res, 200, { ok: true, saved: changes.length });
+    }
+  },
+
   "GET visit-services": {
     perm: "clinical",
     run: async ({ res, db, query }) => {
       const visit = await loadVisit(db, query.visit_id);
       if (!visit) return send(res, 404, { error: "Visit not found." });
       const { data: services, error } = await db.from("visit_services")
-        .select("id, service_key, status, decision_note, decided_at").eq("visit_id", visit.id);
+        .select("id, service_key, status, decision_note, decided_at, staff_user_id").eq("visit_id", visit.id);
       if (error) throw error;
       const ids = (services || []).map((s) => s.id);
+      const staffIds = [...new Set((services || []).map((s) => s.staff_user_id).filter(Boolean))];
+      const { data: names } = staffIds.length
+        ? await db.from("staff_roles").select("user_id, full_name").in("user_id", staffIds)
+        : { data: [] };
+      const nameOf = new Map((names || []).map((n) => [n.user_id, n.full_name]));
       const { data: consents } = ids.length
         ? await db.from("consent_records").select("visit_service_id, form_version, status, signed_name, created_at").in("visit_service_id", ids)
         : { data: [] };
       send(res, 200, {
         visit: { id: visit.id, visit_date: visit.visit_date, purpose: visit.purpose },
-        services: (services || []).map((s) => ({ ...s, consents: (consents || []).filter((c) => c.visit_service_id === s.id) }))
+        services: (services || []).map((s) => ({
+          ...s, staff_name: nameOf.get(s.staff_user_id) || null,
+          consents: (consents || []).filter((c) => c.visit_service_id === s.id)
+        }))
       });
     }
   },
