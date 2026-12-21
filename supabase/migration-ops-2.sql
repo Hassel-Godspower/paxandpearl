@@ -35,11 +35,9 @@ create table if not exists consent_records (
   created_at timestamptz not null default now()
 );
 
-drop trigger if exists no_delete_visit_services on visit_services;
-create trigger no_delete_visit_services before delete on visit_services
+create or replace trigger no_delete_visit_services before delete on visit_services
   for each row execute function prevent_history_change();
-drop trigger if exists no_change_consent_records on consent_records;
-create trigger no_change_consent_records before update or delete on consent_records
+create or replace trigger no_change_consent_records before update or delete on consent_records
   for each row execute function prevent_history_change();
 
 alter table visit_services enable row level security;

@@ -92,14 +92,10 @@ begin
   raise exception 'Records in % cannot be deleted or changed.', tg_table_name;
 end $$;
 
-drop trigger if exists no_delete_visits on visits;
-create trigger no_delete_visits before delete on visits for each row execute function prevent_history_change();
-drop trigger if exists no_delete_consultations on consultations;
-create trigger no_delete_consultations before delete or update on consultations for each row execute function prevent_history_change();
-drop trigger if exists no_change_responses on consultation_responses;
-create trigger no_change_responses before update or delete on consultation_responses for each row execute function prevent_history_change();
-drop trigger if exists no_change_audit on audit_logs;
-create trigger no_change_audit before update or delete on audit_logs for each row execute function prevent_history_change();
+create or replace trigger no_delete_visits before delete on visits for each row execute function prevent_history_change();
+create or replace trigger no_delete_consultations before delete or update on consultations for each row execute function prevent_history_change();
+create or replace trigger no_change_responses before update or delete on consultation_responses for each row execute function prevent_history_change();
+create or replace trigger no_change_audit before update or delete on audit_logs for each row execute function prevent_history_change();
 
 -- 7. Saves one consultation and all its answers in one transaction. Either everything is saved, or nothing is.
 create or replace function save_consultation(
