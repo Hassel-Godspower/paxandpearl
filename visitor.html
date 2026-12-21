@@ -85,10 +85,6 @@
         <select id="fEnquiry"></select>
       </label>
 
-      <div class="full hidden" id="svcWrap">
-        <span class="eyebrow" style="margin:0 0 8px">Services today</span>
-        <div class="services" id="fServices"></div>
-      </div>
     </div>
 
     <p class="hint">Check-in time is recorded automatically when you submit. Check-out is recorded by the front desk when the client leaves.</p>
@@ -98,7 +94,6 @@
       <button class="ghost" id="clearBtn" type="button">Clear</button>
     </div>
     <p class="msg hidden" id="msg" role="status"></p>
-    <p class="actions"><a class="hidden" id="nextLink" href="/consult" style="font:600 .95rem Montserrat,sans-serif;color:var(--wine)">Continue to treatment selection →</a></p>
   </form>
 </main>
 
@@ -109,8 +104,6 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const ENQUIRIES = ["Massage", "Facial treatment", "Skin treatment", "Body treatment", "Pricing", "Packages", "Other"];
-// Keys must match the service keys the staff API accepts.
-const SERVICES = [["massage", "Massage"], ["skin_tag", "Skin tag removal"], ["microneedling", "Microneedling"], ["spa", "Spa treatment"]];
 
 function say(text, ok) {
   const m = $("msg");
@@ -120,13 +113,11 @@ function say(text, ok) {
 
 function fillChoices() {
   $("fEnquiry").innerHTML = `<option value="">Select one</option>` + ENQUIRIES.map(x => `<option>${x}</option>`).join("");
-  $("fServices").innerHTML = SERVICES.map(([k, label]) => `<label><input type="checkbox" value="${k}"> ${label}</label>`).join("");
 }
 
 function syncReason() {
   const r = $("fReason").value;
   $("enqWrap").classList.toggle("hidden", r !== "inquiry");
-  $("svcWrap").classList.toggle("hidden", !r || r === "inquiry");
 }
 $("fReason").addEventListener("change", syncReason);
 
@@ -146,7 +137,8 @@ $("form").addEventListener("submit", async e => {
   const email = $("fEmail").value.trim();
   const purpose = $("fReason").value;
   const enquiry = $("fEnquiry").value;
-  const services = [...$("fServices").querySelectorAll("input:checked")].map(i => i.value);
+  // Services are chosen on the consultation screen, after check-in.
+  const services = [];
 
   if (name.length < 2) return say("Enter the client's full name.", false);
   if (!phone) return say("Enter the phone number.", false);
@@ -164,9 +156,8 @@ $("form").addEventListener("submit", async e => {
     say(c.existing ? `Welcome back, ${first}. Checked in.` : `${first} is checked in.`, true);
     reset();
     if (purpose !== "inquiry") {
-      const link = $("nextLink");
-      link.href = `/consult?client=${encodeURIComponent(c.client.id)}&visit=${encodeURIComponent(v.visit.id)}`;
-      link.classList.remove("hidden");
+      location.href = `/consult?client=${encodeURIComponent(c.client.id)}&visit=${encodeURIComponent(v.visit.id)}`;
+      return;
     }
   } catch (err) {
     say(err.message || "Could not check in. Please try again.", false);
