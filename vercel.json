@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/visitor",
+      "destination": "/visitor.html"
+    },
+    {
+      "source": "/consult",
+      "destination": "/consult.html"
+    },
+    {
       "source": "/staff",
       "destination": "/staff.html"
     },

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Client check-in | Pax &amp; Pearl Body Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --wine:#7a0c0c; --wine-dark:#4f0707; --gold:#b8913b; --ink:#2a1a16; --muted:#7a6b66; --line:#eadfd5; --paper:#f5efe8; --card:#fff; --bad:#9b1c1c; --good:#1b6b3a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:400 15px/1.5 "Poppins", system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+    header { background:linear-gradient(135deg, var(--wine), var(--wine-dark)); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    header .brand { font:600 .8rem "Montserrat", sans-serif; letter-spacing:.14em; text-transform:uppercase; opacity:.9; }
+    header a { color:#fff; font-size:.85rem; opacity:.9; }
+    main { max-width:760px; margin:0 auto; padding:24px 16px 48px; }
+    .eyebrow { font:600 .72rem "Montserrat", sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:0 0 6px; }
+    h1 { font:600 1.7rem "Montserrat", sans-serif; color:var(--wine-dark); margin:0 0 6px; }
+    .lead { color:var(--muted); margin:0 0 20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; box-shadow:0 1px 2px rgba(42,26,22,.04); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 16px; }
+    .full { grid-column:1 / -1; }
+    @media (max-width:600px) { .grid { grid-template-columns:1fr; } }
+    label { display:flex; flex-direction:column; gap:6px; font:600 .82rem "Montserrat", sans-serif; color:var(--ink); }
+    input, select, textarea { font:400 1rem "Poppins", sans-serif; padding:12px 14px; border:1px solid #d9cdc0; border-radius:12px; background:#fffdf9; color:var(--ink); min-height:48px; width:100%; }
+    input:focus, select:focus, textarea:focus { outline:2px solid var(--gold); outline-offset:1px; }
+    .hint { font-size:.85rem; color:var(--muted); background:#f7f0e8; border-radius:12px; padding:12px 14px; margin-top:16px; }
+    .services { display:grid; grid-template-columns:1fr 1fr; gap:8px; font:400 .95rem "Poppins", sans-serif; }
+    .services label { flex-direction:row; align-items:center; font-weight:400; font-family:"Poppins", sans-serif; background:#fffdf9; border:1px solid #d9cdc0; border-radius:12px; padding:10px 12px; min-height:48px; }
+    .services input { width:auto; min-height:auto; }
+    .actions { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+    button { min-height:52px; border-radius:999px; padding:12px 24px; font:600 .95rem "Montserrat", sans-serif; cursor:pointer; }
+    button.primary { background:var(--wine); color:#fff; border:0; flex:1; }
+    button.primary:disabled { opacity:.6; cursor:wait; }
+    button.ghost { background:#f3ebe2; color:var(--ink); border:0; }
+    .hidden { display:none !important; }
+    .msg { margin:14px 0 0; padding:12px 14px; border-radius:12px; font-size:.92rem; }
+    .msg.good { background:#e8f3ec; color:var(--good); }
+    .msg.bad { background:#f9e8e8; color:var(--bad); }
+    .gate { text-align:center; padding:30px 10px; }
+    .gate a { color:var(--wine); font-weight:600; }
+  </style>
+</head>
+<body>
+<header>
+  <span class="brand">Pax &amp; Pearl Body Works</span>
+  <a href="/staff" id="deskLink">Staff console</a>
+</header>
+
+<main>
+  <p class="eyebrow">Front desk · Daily attendance</p>
+  <h1>Client check-in</h1>
+  <p class="lead">Every visitor starts here. Returning clients are recognised by their phone number.</p>
+
+  <section class="card" id="gate" hidden>
+    <div class="gate">
+      <p>Front desk sign-in is needed before checking anyone in.</p>
+      <p><a href="/staff">Go to the staff sign-in</a></p>
+    </div>
+  </section>
+
+  <form class="card hidden" id="form" novalidate>
+    <div class="grid">
+      <label>Client full name *
+        <input id="fName" maxlength="80" placeholder="Full name" autocomplete="off">
+      </label>
+      <label>Phone number *
+        <input id="fPhone" type="tel" placeholder="+234..." autocomplete="off">
+      </label>
+      <label>Email address
+        <input id="fEmail" type="email" placeholder="name@example.com" autocomplete="off">
+      </label>
+      <label>Reason for visit *
+        <select id="fReason">
+          <option value="">Select one</option>
+          <option value="walk_in">Walk-in</option>
+          <option value="booking">Booking</option>
+          <option value="inquiry">Inquiry</option>
+          <option value="follow_up">Follow-up</option>
+        </select>
+      </label>
+
+      <label class="full hidden" id="enqWrap">Enquiry category *
+        <select id="fEnquiry"></select>
+      </label>
+
+      <div class="full hidden" id="svcWrap">
+        <span class="eyebrow" style="margin:0 0 8px">Services today</span>
+        <div class="services" id="fServices"></div>
+      </div>
+    </div>
+
+    <p class="hint">Check-in time is recorded automatically when you submit. Check-out is recorded by the front desk when the client leaves.</p>
+
+    <div class="actions">
+      <button class="primary" id="submitBtn" type="submit">Register &amp; check in</button>
+      <button class="ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+    <p class="msg hidden" id="msg" role="status"></p>
+    <p class="actions"><a class="hidden" id="nextLink" href="/consult" style="font:600 .95rem Montserrat,sans-serif;color:var(--wine)">Continue to treatment selection →</a></p>
+  </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/pax-auth.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const ENQUIRIES = ["Massage", "Facial treatment", "Skin treatment", "Body treatment", "Pricing", "Packages", "Other"];
+// Keys must match the service keys the staff API accepts.
+const SERVICES = [["massage", "Massage"], ["skin_tag", "Skin tag removal"], ["microneedling", "Microneedling"], ["spa", "Spa treatment"]];
+
+function say(text, ok) {
+  const m = $("msg");
+  m.textContent = text;
+  m.className = "msg " + (ok ? "good" : "bad");
+}
+
+function fillChoices() {
+  $("fEnquiry").innerHTML = `<option value="">Select one</option>` + ENQUIRIES.map(x => `<option>${x}</option>`).join("");
+  $("fServices").innerHTML = SERVICES.map(([k, label]) => `<label><input type="checkbox" value="${k}"> ${label}</label>`).join("");
+}
+
+function syncReason() {
+  const r = $("fReason").value;
+  $("enqWrap").classList.toggle("hidden", r !== "inquiry");
+  $("svcWrap").classList.toggle("hidden", !r || r === "inquiry");
+}
+$("fReason").addEventListener("change", syncReason);
+
+function reset() {
+  $("form").reset();
+  $("fEnquiry").value = "";
+  syncReason();
+  $("msg").className = "msg hidden";
+  $("fName").focus();
+}
+$("clearBtn").addEventListener("click", reset);
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("fName").value.trim();
+  const phone = $("fPhone").value.trim();
+  const email = $("fEmail").value.trim();
+  const purpose = $("fReason").value;
+  const enquiry = $("fEnquiry").value;
+  const services = [...$("fServices").querySelectorAll("input:checked")].map(i => i.value);
+
+  if (name.length < 2) return say("Enter the client's full name.", false);
+  if (!phone) return say("Enter the phone number.", false);
+  if (!purpose) return say("Choose the reason for the visit.", false);
+  if (purpose === "inquiry" && !enquiry) return say("Choose an enquiry category.", false);
+
+  $("submitBtn").disabled = true;
+  try {
+    // Same phone means the same client: the server returns the existing record and never overwrites it.
+    const c = await PaxAuth.api("/api/staff?action=client", { method: "POST", body: { full_name: name, phone, email } });
+    const v = await PaxAuth.api("/api/staff?action=visit", { method: "POST", body: {
+      client_id: c.client.id, purpose, services, enquiry_category: enquiry, note: ""
+    } });
+    const first = c.client.full_name.split(" ")[0];
+    say(c.existing ? `Welcome back, ${first}. Checked in.` : `${first} is checked in.`, true);
+    reset();
+    if (purpose !== "inquiry") {
+      const link = $("nextLink");
+      link.href = `/consult?client=${encodeURIComponent(c.client.id)}&visit=${encodeURIComponent(v.visit.id)}`;
+      link.classList.remove("hidden");
+    }
+  } catch (err) {
+    say(err.message || "Could not check in. Please try again.", false);
+  } finally {
+    $("submitBtn").disabled = false;
+  }
+});
+
+(async function init() {
+  fillChoices();
+  if (!PaxAuth.configured) { $("gate").hidden = false; return; }
+  const s = await PaxAuth.session();
+  if (!s) { $("gate").hidden = false; return; }
+  try { await PaxAuth.api("/api/staff?action=me"); }
+  catch (_) { $("gate").hidden = false; return; }
+  $("form").classList.remove("hidden");
+  syncReason();
+  $("fName").focus();
+})();
+</script>
+</body>
+</html>
