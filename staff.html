@@ -1,165 +1,534 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Staff view · Pax &amp; Pearl</title>
-<style>
-  :root { --red:#7a0c0c; --gold:#c9a24d; --bg:#f6f4f0; --card:#fff; --ink:#1c1c1e; --muted:#6b6b70; --line:#e5e0d6; }
-  * { box-sizing: border-box; }
-  body { margin:0; font: 400 15px/1.45 "Poppins", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
-  header { background:var(--red); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-  header h1 { font: 700 1.05rem "Montserrat", sans-serif; margin:0; }
-  main { padding:16px; max-width:1100px; margin:0 auto; }
-  button, input { font: inherit; }
-  button { min-height:44px; min-width:44px; border:0; border-radius:999px; padding:10px 18px; background:var(--red); color:#fff; font-weight:600; cursor:pointer; }
-  button.ghost { background:transparent; border:1px solid rgba(255,255,255,.6); }
-  button:focus-visible, input:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
-  input[type=search], input[type=password] { min-height:44px; width:100%; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:#fff; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:16px; }
-  .card h2 { font: 700 1rem "Montserrat", sans-serif; margin:0 0 12px; }
-  .toolbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
-  .toolbar input[type=search] { flex:1 1 220px; }
-  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap; }
-  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
-  td.wrap { white-space:normal; min-width:180px; }
-  .pill { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600; background:#f1ece2; }
-  .pill.paid, .pill.confirmed, .pill.completed { background:#e4f4ea; color:#1b7f3b; }
-  .pill.cancelled { background:#fbe9e9; color:var(--red); }
-  .muted { color:var(--muted); font-size:13px; }
-  .empty { padding:24px; text-align:center; color:var(--muted); }
-  #gate { max-width:360px; margin:12vh auto; padding:0 16px; }
-  .err { color:#b3261e; font-size:14px; min-height:1.2em; }
-  .hidden { display:none !important; }
-  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Staff | Pax &amp; Pearl Body Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --wine:#7a0c0c; --wine-dark:#4f0707; --gold:#b8913b; --ink:#2a1a16; --muted:#7a6b66; --line:#eadfd5; --paper:#fbf7f2; --card:#fff; --bad:#9b1c1c; --good:#1b6b3a; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:400 15px/1.5 "Poppins", system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+    h1,h2,h3 { font-family:"Montserrat", sans-serif; margin:0 0 8px; color:var(--wine-dark); }
+    h1 { font-size:1.35rem; } h2 { font-size:1.05rem; margin-top:18px; } h3 { font-size:.95rem; }
+    header { background:var(--wine); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    header small { opacity:.85; } header button { background:transparent; border:1px solid #fff8; color:#fff; border-radius:999px; padding:8px 14px; cursor:pointer; min-height:44px; }
+    main { max-width:1100px; margin:0 auto; padding:16px; }
+    nav.tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    nav.tabs button { min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; font:500 .9rem "Poppins", sans-serif; }
+    nav.tabs button.on { background:var(--wine); color:#fff; border-color:var(--wine); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+    label { display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:var(--muted); flex:1; min-width:180px; }
+    input, select, textarea { font:400 .95rem "Poppins", sans-serif; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); min-height:44px; width:100%; }
+    textarea { min-height:70px; }
+    button.primary { background:var(--wine); color:#fff; border:0; border-radius:999px; padding:10px 18px; min-height:44px; cursor:pointer; font:600 .9rem "Montserrat", sans-serif; }
+    button.ghost { background:#fff; color:var(--wine); border:1px solid var(--wine); border-radius:999px; padding:8px 14px; min-height:44px; cursor:pointer; font:600 .85rem "Montserrat", sans-serif; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { font:600 .75rem "Montserrat", sans-serif; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .pill { display:inline-block; padding:2px 10px; border-radius:999px; background:#f3e9dc; color:var(--wine-dark); font-size:.78rem; }
+    .msg { min-height:1.2em; font-size:.88rem; }
+    .msg.bad { color:var(--bad); } .msg.good { color:var(--good); }
+    .q { border-top:1px dashed var(--line); padding:12px 0; }
+    .q:first-child { border-top:0; }
+    .q .lbl { font-weight:500; margin-bottom:6px; display:block; }
+    .opts { display:flex; gap:14px; flex-wrap:wrap; }
+    .opts label { flex-direction:row; align-items:center; gap:6px; min-width:0; color:var(--ink); font-size:.95rem; }
+    .opts input { width:auto; min-height:auto; }
+    .consent { background:#fbf4ea; border:1px solid #ead9b0; border-radius:12px; padding:12px; }
+    .consent p { margin:6px 0; font-size:.9rem; }
+    .hidden { display:none !important; }
+    .muted { color:var(--muted); font-size:.9rem; }
+    .list button { display:block; width:100%; text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; cursor:pointer; min-height:44px; }
+    .list button small { color:var(--muted); display:block; }
+    .scroll { overflow-x:auto; }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+  </style>
 </head>
 <body>
-<header>
-  <h1>Staff view · Wellness Wallet</h1>
-  <button class="ghost hidden" id="refresh" type="button">Refresh</button>
-</header>
 
-<section id="gate" class="card">
-  <h2>Enter the staff key</h2>
-  <form id="gateForm">
-    <input id="key" type="password" autocomplete="off" placeholder="Staff key" required>
-    <p class="err" id="gateErr"></p>
-    <button type="submit">Open</button>
+<!-- LOGGED OUT -->
+<section id="loginView" class="card" style="max-width:420px;margin:40px auto" hidden>
+  <h1>Staff sign-in</h1>
+  <p class="muted">Enter your work email. We'll send you a sign-in link. No password needed.</p>
+  <form id="loginForm" class="row" novalidate>
+    <label style="min-width:100%">Work email<input id="loginEmail" type="email" autocomplete="email" required></label>
+    <button class="primary" id="loginBtn" type="submit">Email me a sign-in link</button>
   </form>
-  <p class="muted">Staff only. Closing the browser tab signs you out.</p>
+  <p class="msg" id="loginMsg" role="status"></p>
 </section>
 
-<main id="app" class="hidden">
-  <section class="card">
-    <h2>Bookings</h2>
-    <div class="toolbar">
-      <input id="bq" type="search" placeholder="Search name, phone, service or date">
-      <span class="muted" id="bcount"></span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Date</th><th>Time</th><th>Client</th><th>Phone</th><th>Services</th><th>Amount</th><th>Paid by</th><th>Status</th></tr></thead>
-        <tbody id="bookings"></tbody>
-      </table>
-    </div>
-  </section>
+<!-- NO ACCESS -->
+<section id="noAccess" class="card" style="max-width:480px;margin:40px auto" hidden>
+  <h1>No staff access</h1>
+  <p class="muted">This account isn't set up for staff access. Ask the owner to add you. <button class="ghost" id="noAccessOut" type="button">Sign out</button></p>
+</section>
 
-  <section class="card">
-    <h2>Wallet balances</h2>
-    <div class="toolbar">
-      <input id="wq" type="search" placeholder="Search client name, phone or email">
-      <span class="muted" id="wcount"></span>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Client</th><th>Phone</th><th>Email</th><th>Balance</th></tr></thead>
-        <tbody id="wallets"></tbody>
-      </table>
-    </div>
-  </section>
-  <p class="muted" id="updated"></p>
-</main>
+<!-- LOGGED IN -->
+<div id="appView" hidden>
+  <header>
+    <div><strong id="who">Staff</strong><br><small id="whoRole"></small></div>
+    <button id="signOutBtn" type="button">Sign out</button>
+  </header>
+  <main>
+    <nav class="tabs" id="tabs"></nav>
 
+    <!-- REGISTER -->
+    <section id="tab-register" hidden>
+      <div class="card">
+        <div class="row">
+          <label>Day<input id="regDate" type="date"></label>
+          <button class="primary" id="newVisitBtn" type="button">+ New visit</button>
+        </div>
+        <h2 id="regTitle">Today's register</h2>
+        <div class="scroll"><table><thead><tr><th>Client</th><th>Visit</th><th>Check-in</th><th>Check-out</th><th>Status</th><th></th></tr></thead><tbody id="regRows"></tbody></table></div>
+        <p class="msg" id="regMsg"></p>
+      </div>
+
+      <div class="card hidden" id="visitPanel">
+        <h2>New visit</h2>
+        <label>Find a client (phone or name)<input id="visitSearch" type="search" placeholder="e.g. 0803 or Ada"></label>
+        <div class="list" id="visitResults" style="margin-top:10px"></div>
+        <div id="newClientBox" class="hidden" style="margin-top:12px">
+          <p class="muted">No match. Register a new client:</p>
+          <div class="row">
+            <label>Full name<input id="ncName" maxlength="80"></label>
+            <label>Phone<input id="ncPhone" type="tel"></label>
+            <label>Email (optional)<input id="ncEmail" type="email"></label>
+          </div>
+          <div class="row" style="margin-top:8px"><button class="ghost" id="ncSave" type="button">Save client</button></div>
+        </div>
+        <div id="visitForm" class="hidden" style="margin-top:12px">
+          <p>Visit for <strong id="vClientName"></strong></p>
+          <div class="row">
+            <label>Purpose<select id="vPurpose"><option value="">Choose</option><option value="walk_in">Walk-in</option><option value="booking">Booking</option><option value="inquiry">Inquiry</option><option value="follow_up">Follow-up</option></select></label>
+            <label id="vEnqWrap" class="hidden">Enquiry category<select id="vEnquiry"></select></label><div id="vServices" class="opts" style="min-width:100%"></div>
+          </div>
+          <div class="row" style="margin-top:8px"><label style="min-width:100%">Front desk note<input id="vNote" maxlength="300"></label></div>
+          <div class="row" style="margin-top:8px"><button class="primary" id="vSave" type="button">Check in client</button></div>
+        </div>
+        <p class="msg" id="visitMsg"></p>
+      </div>
+    </section>
+
+    <!-- CLIENTS -->
+    <section id="tab-clients" hidden>
+      <div class="card">
+        <label>Search clients (phone or name)<input id="cSearch" type="search"></label>
+        <div class="list" id="cResults" style="margin-top:10px"></div>
+      </div>
+      <div class="card hidden" id="clientCard">
+        <h2 id="cName"></h2>
+        <p class="muted" id="cContact"></p>
+        <form id="cEditForm" class="row" novalidate>
+          <label>Full name<input id="ceName" maxlength="80"></label>
+          <label>Email<input id="ceEmail" type="email"></label>
+          <label>Date of birth<input id="ceDob" type="date"></label>
+          <label>Home address<input id="ceAddr" maxlength="200"></label>
+          <label>Emergency contact<input id="ceEmerg" maxlength="120"></label>
+          <button class="ghost" type="submit" id="ceSave">Save details</button>
+        </form>
+        <p class="msg" id="ceMsg"></p>
+        <h2>Visits</h2>
+        <div class="scroll"><table><thead><tr><th>Date</th><th>Purpose</th><th>Services</th><th>Status</th></tr></thead><tbody id="cVisits"></tbody></table></div>
+        <div id="cConsultWrap">
+          <h2>Consultations</h2>
+          <div class="scroll"><table><thead><tr><th>Date</th><th>Forms</th><th>Signed as</th><th></th></tr></thead><tbody id="cConsults"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULTATIONS (owner & therapist only) -->
+    <section id="tab-consult" hidden>
+      <div class="card">
+        <h2>Consultation</h2>
+        <p class="muted">Health information. Only record what the client tells you, and keep it private.</p>
+        <label>Client (search by phone or name)<input id="kSearch" type="search"></label>
+        <div class="list" id="kResults" style="margin-top:10px"></div>
+        <p id="kChosen" class="muted"></p>
+      </div>
+      <div class="card hidden" id="kPanel">
+        <h2>Forms for this visit</h2>
+        <label>Visit<select id="kVisit"></select></label>
+        <div id="kDecisions" style="margin:10px 0"></div>
+        <div id="kForms" class="opts" style="margin-bottom:10px"></div>
+        <div id="kQuestions"></div>
+        <div class="consent hidden" id="kConsent">
+          <h3>Consent &amp; acknowledgement</h3>
+          <div id="kConsentText"></div>
+          <div class="row" style="margin-top:10px">
+            <label class="opts" style="min-width:100%"><input type="checkbox" id="kAgree"> The client has read and agrees to the statements above.</label>
+            <label>Client's typed name (signature)<input id="kSignName" maxlength="120"></label>
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="primary" id="kSave" type="button">Save consultation</button></div>
+        <p class="msg" id="kMsg"></p>
+      </div>
+    </section>
+
+    <!-- OVERVIEW (owner & manager) -->
+    <section id="tab-overview" hidden>
+      <div class="card">
+        <h2>Recent bookings</h2>
+        <div class="scroll"><table><thead><tr><th>Date</th><th>Client</th><th>Services</th><th>Amount</th><th>Status</th></tr></thead><tbody id="oBookings"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Wallet balances</h2>
+        <div class="scroll"><table><thead><tr><th>Client</th><th>Phone</th><th>Balance</th></tr></thead><tbody id="oWallets"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/pax-auth.js"></script>
 <script>
-(function () {
-  "use strict";
-  const $ = (id) => document.getElementById(id);
-  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const naira = (n) => "₦" + Math.round(Number(n || 0)).toLocaleString("en-NG");
-  const KEY = "ppStaffKey";
-  let data = { bookings: [], wallets: [] };
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LAGOS = "Africa/Lagos";
+const todayLagos = () => new Date().toLocaleDateString("en-CA", { timeZone: LAGOS });
+const timeLabel = iso => iso ? new Date(iso).toLocaleTimeString("en-NG", { hour: "2-digit", minute: "2-digit", timeZone: LAGOS }) : "—";
+const ROLE_NAMES = { owner: "Owner", manager: "Manager", reception: "Reception", therapist: "Therapist" };
+const TABS = [["register", "Register", "register"], ["clients", "Clients", "clients"], ["consult", "Consultations", "clinical"], ["overview", "Overview", "overview"]];
+const PURPOSE = { walk_in: "Walk-in", booking: "Booking", inquiry: "Inquiry", follow_up: "Follow-up" };
+const state = { perms: [], forms: [], me: null, clinicalClient: null };
 
-  async function load(key) {
-    const res = await fetch("/api/staff", { headers: { "x-staff-key": key } });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error || "Could not load.");
-    return json;
+function msg(el, text, ok) { el.textContent = text || ""; el.className = "msg " + (text ? (ok ? "good" : "bad") : ""); }
+const can = p => state.perms.includes(p);
+async function api(path, opts) {
+  try { return await PaxAuth.api(path, opts); }
+  catch (e) { throw e; }
+}
+
+/* ---------- sign-in ---------- */
+function showOnly(id) { ["loginView", "noAccess", "appView"].forEach(v => $(v).hidden = v !== id); }
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("loginEmail").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return msg($("loginMsg"), "Enter a valid email address.", false);
+  $("loginBtn").disabled = true;
+  const { error } = await PaxAuth.client.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: `${location.origin}/staff` } });
+  $("loginBtn").disabled = false;
+  if (error && error.status === 429) return msg($("loginMsg"), "Please wait a minute before asking for another link.", false);
+  msg($("loginMsg"), "If this email is registered for staff access, a sign-in link is on its way.", true);
+});
+$("signOutBtn").addEventListener("click", () => signOut());
+$("noAccessOut").addEventListener("click", () => signOut());
+async function signOut() { await PaxAuth.client.auth.signOut(); state.me = null; showOnly("loginView"); }
+
+async function start() {
+  if (!PaxAuth.configured) { showOnly("loginView"); msg($("loginMsg"), "The staff area is not connected yet.", false); return; }
+  const s = await PaxAuth.session();
+  if (!s) return showOnly("loginView");
+  let me;
+  try { me = await api("/api/staff?action=me"); }
+  catch (_) { return showOnly("noAccess"); }
+  state.me = me; state.perms = me.permissions || [];
+  $("who").textContent = me.name; $("whoRole").textContent = ROLE_NAMES[me.role] || me.role;
+  showOnly("appView");
+  buildTabs();
+  if (can("clinical")) { try { state.forms = (await api("/api/staff?action=templates")).forms; } catch (_) {} }
+  $("regDate").value = todayLagos();
+  loadRegister();
+}
+PaxAuth.client && PaxAuth.client.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_IN") setTimeout(start, 0); });
+
+/* ---------- tabs ---------- */
+function buildTabs() {
+  const visible = TABS.filter(t => can(t[2]));
+  $("tabs").innerHTML = visible.map((t, i) => `<button type="button" data-tab="${t[0]}" class="${i === 0 ? "on" : ""}">${t[1]}</button>`).join("");
+  showTab(visible[0] ? visible[0][0] : null);
+}
+function showTab(name) {
+  ["register", "clients", "consult", "overview"].forEach(t => { const el = $("tab-" + t); if (el) el.hidden = t !== name; });
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  if (name === "register") loadRegister();
+  if (name === "overview") loadOverview();
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); });
+
+/* ---------- register ---------- */
+async function loadRegister() {
+  try {
+    const r = await api(`/api/staff?action=register&date=${encodeURIComponent($("regDate").value || todayLagos())}`);
+    $("regTitle").textContent = `Register · ${r.date}`;
+    $("regRows").innerHTML = r.visits.map(v => {
+      const c = v.clients || {};
+      const out = v.check_out ? timeLabel(v.check_out) : `<button class="ghost" data-out="${v.id}" type="button">Check out</button>`;
+      return `<tr>
+        <td><strong>${esc(c.full_name)}</strong><br><small class="muted">${esc(c.phone)}</small></td>
+        <td>${esc(PURPOSE[v.purpose] || v.purpose)}<br><small class="muted">${esc((v.services || []).map(formTitle).join(", "))}</small></td>
+        <td>${timeLabel(v.check_in)}</td><td>${out}</td>
+        <td><span class="pill">${esc(v.status.replace("_", " "))}</span></td>
+        <td>${v.purpose === "inquiry" ? `<select data-enq="${esc(v.id)}">${["open", "pending", "resolved"].map(x => `<option value="${x}" ${v.enquiry_status === x ? "selected" : ""}>${x}</option>`).join("")}</select>` : (can("clinical") ? `<button class="ghost" data-consult="${esc(v.client_id)}" type="button">Consult</button>` : "")}</td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="6" class="muted">No visits yet for this day.</td></tr>`;
+  } catch (e) { msg($("regMsg"), e.message, false); }
+}
+$("regDate").addEventListener("change", loadRegister);
+$("regRows").addEventListener("click", async e => {
+  const out = e.target.closest("[data-out]");
+  if (out) {
+    try { await api("/api/staff?action=visit-update", { method: "POST", body: { id: out.dataset.out, check_out: true } }); loadRegister(); }
+    catch (err) { msg($("regMsg"), err.message, false); }
   }
+  const c = e.target.closest("[data-consult]");
+  if (c) { openConsult(c.dataset.consult); }
+});
 
-  function show(json) {
-    data = json;
-    $("gate").classList.add("hidden");
-    $("app").classList.remove("hidden");
-    $("refresh").classList.remove("hidden");
-    renderBookings(); renderWallets();
-    $("updated").textContent = `Updated ${new Date().toLocaleTimeString("en-NG", { timeZone: "Africa/Lagos" })} (Lagos time)`;
-  }
+let visitClient = null, searchTimer;
+$("newVisitBtn").addEventListener("click", () => { $("visitPanel").classList.remove("hidden"); visitClient = null; $("visitForm").classList.add("hidden"); $("visitSearch").focus(); renderVisitServices(); });
+$("visitSearch").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => findClients($("visitSearch").value, "visitResults", pickVisitClient), 250); });
+async function findClients(q, boxId, onPick) {
+  const box = $(boxId);
+  if (!q || q.trim().length < 2) { box.innerHTML = ""; return; }
+  try {
+    const r = await api(`/api/staff?action=clients&q=${encodeURIComponent(q)}`);
+    box.innerHTML = r.clients.map(c => `<button type="button" data-id="${esc(c.id)}"><strong>${esc(c.full_name)}</strong><small>${esc(c.phone)}${c.email ? " · " + esc(c.email) : ""}</small></button>`).join("");
+    box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => onPick(r.clients.find(c => c.id === b.dataset.id))));
+    if (boxId === "visitResults") {
+      const none = r.clients.length === 0;
+      $("newClientBox").classList.toggle("hidden", !none);
+      if (none) { const looksLikePhone = /\d/.test(q); $("ncPhone").value = looksLikePhone ? q : ""; $("ncName").value = looksLikePhone ? "" : q; }
+    }
+  } catch (e) { box.innerHTML = `<p class="msg bad">${esc(e.message)}</p>`; }
+}
+function pickVisitClient(c) {
+  visitClient = c;
+  $("vClientName").textContent = c.full_name;
+  $("visitForm").classList.remove("hidden");
+  $("newClientBox").classList.add("hidden");
+  $("visitResults").innerHTML = "";
+  $("visitSearch").value = "";
+}
+$("ncSave").addEventListener("click", async () => {
+  try {
+    const r = await api("/api/staff?action=client", { method: "POST", body: { full_name: $("ncName").value, phone: $("ncPhone").value, email: $("ncEmail").value } });
+    if (r.existing) msg($("visitMsg"), "That phone number is already registered. Using the existing client.", true);
+    pickVisitClient(r.client);
+  } catch (e) { msg($("visitMsg"), e.message, false); }
+});
+$("vSave").addEventListener("click", async () => {
+  if (!visitClient) return msg($("visitMsg"), "Choose a client first.", false);
+  if (!$("vPurpose").value) return msg($("visitMsg"), "Choose the visit purpose.", false);
+  const services = [...$("vServices").querySelectorAll("input:checked")].map(i => i.value);
+  const enquiry_category = $("vEnquiry").value;
+  try {
+    await api("/api/staff?action=visit", { method: "POST", body: { client_id: visitClient.id, purpose: $("vPurpose").value, services, enquiry_category, note: $("vNote").value } });
+    msg($("visitMsg"), "Checked in.", true);
+    $("visitForm").classList.add("hidden"); renderVisitServices(); $("vNote").value = "";
+    $("visitPanel").classList.add("hidden"); visitClient = null;
+    loadRegister();
+  } catch (e) { msg($("visitMsg"), e.message, false); }
+});
 
-  function renderBookings() {
-    const q = $("bq").value.trim().toLowerCase();
-    const rows = data.bookings.filter((b) => {
-      const hay = [b.customer_name, b.customer_phone, b.customer_email, b.preferred_date, (b.items || []).map((i) => i.name).join(" ")].join(" ").toLowerCase();
-      return !q || hay.includes(q);
+/* ---------- clients ---------- */
+let clientTimer, currentClient = null;
+$("cSearch").addEventListener("input", () => { clearTimeout(clientTimer); clientTimer = setTimeout(() => findClients($("cSearch").value, "cResults", openClient), 250); });
+async function openClient(c) {
+  try {
+    const r = await api(`/api/staff?action=client&id=${encodeURIComponent(c.id)}`);
+    currentClient = r.client;
+    $("clientCard").classList.remove("hidden");
+    $("cName").textContent = r.client.full_name;
+    $("cContact").textContent = `${r.client.phone}${r.client.email ? " · " + r.client.email : ""}`;
+    $("ceName").value = r.client.full_name || ""; $("ceEmail").value = r.client.email || "";
+    $("ceDob").value = r.client.date_of_birth || ""; $("ceAddr").value = r.client.home_address || ""; $("ceEmerg").value = r.client.emergency_contact || "";
+    $("ceSave").disabled = !can("clients");
+    $("cVisits").innerHTML = r.visits.map(v => `<tr><td>${esc(v.visit_date)}</td><td>${esc(PURPOSE[v.purpose] || v.purpose)}</td><td>${esc((v.services || []).map(formTitle).join(", ") || "—")}</td><td>${esc(v.status.replace("_", " "))}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">No visits yet.</td></tr>`;
+    if (r.consultations) {
+      $("cConsultWrap").classList.remove("hidden");
+      $("cConsults").innerHTML = r.consultations.map(k => `<tr><td>${new Date(k.created_at).toLocaleDateString("en-NG", { timeZone: LAGOS })}</td><td>${esc(k.services.map(formTitle).join(", "))}</td><td>${esc(k.consent_name)}</td><td><button class="ghost" data-view="${esc(k.id)}" type="button">View</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">No consultations yet.</td></tr>`;
+    } else $("cConsultWrap").classList.add("hidden");
+    $("clientCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { msg($("ceMsg"), e.message, false); }
+}
+$("cEditForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  try {
+    await api("/api/staff?action=client-update", { method: "POST", body: {
+      id: currentClient.id, full_name: $("ceName").value, email: $("ceEmail").value, date_of_birth: $("ceDob").value,
+      home_address: $("ceAddr").value, emergency_contact: $("ceEmerg").value
+    } });
+    msg($("ceMsg"), "Saved.", true);
+  } catch (err) { msg($("ceMsg"), err.message, false); }
+});
+$("cConsults").addEventListener("click", async e => {
+  const b = e.target.closest("[data-view]"); if (!b) return;
+  try {
+    const r = await api(`/api/staff?action=consultation&id=${encodeURIComponent(b.dataset.view)}`);
+    const rows = r.responses.map(x => `<p><strong>${esc(x.question_text)}</strong><br>${esc(x.answer || "—")}</p>`).join("");
+    const w = window.open("", "_blank", "noopener"); if (w) { w.document.write(`<title>Consultation</title><body style="font-family:sans-serif;max-width:640px;margin:20px">${rows}</body>`); w.document.close(); }
+  } catch (err) { msg($("ceMsg"), err.message, false); }
+});
+
+/* ---------- consultations ---------- */
+let kTimer, kForm = { client: null, forms: [], answers: {} };
+$("kSearch").addEventListener("input", () => { clearTimeout(kTimer); kTimer = setTimeout(() => findClients($("kSearch").value, "kResults", pickConsultClient), 250); });
+function pickConsultClient(c) { openConsult(c.id, c); }
+async function openConsult(clientId, clientObj) {
+  if (!can("clinical")) return;
+  showTab("consult");
+  let r;
+  try { r = await api(`/api/staff?action=client&id=${encodeURIComponent(clientObj?.id || clientId)}`); } catch (e) { return msg($("kMsg"), e.message, false); }
+  const c = r.client;
+  kForm.client = c; kForm.forms = [];
+  $("kChosen").textContent = `Client: ${c.full_name} (${c.phone})`;
+  $("kResults").innerHTML = "";
+  $("kPanel").classList.remove("hidden");
+  const forms = [...state.forms].sort((a, b) => (b.key === SHARED_KEY) - (a.key === SHARED_KEY));
+  $("kForms").innerHTML = forms.map(f => `<label class="opts"><input type="checkbox" value="${esc(f.key)}"> ${esc(f.title)}${f.key === SHARED_KEY ? " (once per visit, first)" : ""}</label>`).join("");
+  const visits = (r.visits || []).filter(v => v.purpose !== "inquiry" && v.status !== "cancelled");
+  $("kVisit").innerHTML = `<option value="">Choose the visit</option>` + visits.map(v => `<option value="${esc(v.id)}">${esc(v.visit_date)} · ${esc((v.services || []).map(formTitle).join(", ") || PURPOSE[v.purpose] || v.purpose)}</option>`).join("");
+  $("kDecisions").innerHTML = "";
+  $("kQuestions").innerHTML = ""; $("kConsent").classList.add("hidden"); $("kSignName").value = ""; $("kAgree").checked = false;
+  msg($("kMsg"), "", true);
+}
+$("kVisit").addEventListener("change", loadDecisions);
+$("kForms").addEventListener("change", () => {
+  const chosen = [...$("kForms").querySelectorAll("input:checked")].map(i => i.value);
+  kForm.forms = chosen;
+  renderQuestions();
+});
+function renderQuestions() {
+  const picked = state.forms.filter(f => kForm.forms.includes(f.key));
+  $("kQuestions").innerHTML = picked.map(f => `
+    <div class="card" data-form="${f.key}">
+      <h2>${esc(f.title)}</h2>
+      ${f.sections.map(s => `<h3 style="margin-top:12px">${esc(s.title)}</h3>${s.fields.map(q => fieldHtml(f.key, q)).join("")}`).join("")}
+    </div>`).join("");
+  $("kConsentText").innerHTML = picked.flatMap(f => f.consent || []).map(t => `<p>• ${esc(t)}</p>`).join("");
+  $("kConsent").classList.toggle("hidden", !picked.length);
+  refreshVisibility();
+}
+function fieldHtml(fk, q) {
+  const id = `${fk}__${q.key}`;
+  const when = q.when ? ` data-when-key="${esc(q.when.key)}" data-when-equals="${esc(q.when.equals ?? "")}" data-when-includes="${esc(q.when.includes ?? "")}"` : "";
+  let input = "";
+  if (q.type === "yesno") input = `<div class="opts">${["Yes", "No"].map(v => `<label class="opts"><input type="radio" name="${id}" value="${v}"> ${v}</label>`).join("")}</div>`;
+  else if (q.type === "choice") input = `<div class="opts">${q.options.map(v => `<label class="opts"><input type="radio" name="${id}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div>`;
+  else if (q.type === "multi") input = `<div class="opts">${q.options.map(v => `<label class="opts"><input type="checkbox" name="${id}" value="${esc(v)}"> ${esc(v)}</label>`).join("")}</div>`;
+  else if (q.type === "textarea") input = `<textarea id="${id}" maxlength="2000"></textarea>`;
+  else input = `<input id="${id}" maxlength="2000">`;
+  return `<div class="q" data-key="${q.key}" data-form="${fk}"${when}><span class="lbl">${esc(q.label)}</span>${input}</div>`;
+}
+function collectAnswers(fk) {
+  const out = {};
+  document.querySelectorAll(`.q[data-form="${fk}"]`).forEach(q => {
+    const key = q.dataset.key, id = `${fk}__${key}`;
+    const radios = q.querySelectorAll('input[type="radio"]');
+    const checks = q.querySelectorAll('input[type="checkbox"]');
+    if (radios.length) { const r = [...radios].find(x => x.checked); out[key] = r ? r.value : undefined; }
+    else if (checks.length) out[key] = [...checks].filter(x => x.checked).map(x => x.value);
+    else { const el = $(id); out[key] = el ? el.value : undefined; }
+  });
+  return out;
+}
+function refreshVisibility() {
+  kForm.forms.forEach(fk => {
+    const answers = collectAnswers(fk);
+    document.querySelectorAll(`.q[data-form="${fk}"][data-when-key]`).forEach(q => {
+      const got = answers[q.dataset.whenKey];
+      const eq = q.dataset.whenEquals, inc = q.dataset.whenIncludes;
+      const show = eq ? got === eq : inc ? Array.isArray(got) && got.includes(inc) : true;
+      q.classList.toggle("hidden", !show);
     });
-    $("bcount").textContent = `${rows.length} shown`;
-    $("bookings").innerHTML = rows.length ? rows.map((b) => `
-      <tr>
-        <td>${esc(b.preferred_date)}</td>
-        <td>${esc(String(b.preferred_time).slice(0, 5))}</td>
-        <td>${esc(b.customer_name)}<div class="muted">${esc(b.customer_email)}</div></td>
-        <td>${esc(b.customer_phone)}</td>
-        <td class="wrap">${esc((b.items || []).map((i) => i.name).join(", "))}</td>
-        <td>${esc(naira(b.amount_kobo / 100))}</td>
-        <td>${esc(b.payment_method === "wallet" ? "Wallet" : "Card / transfer")}</td>
-        <td><span class="pill ${esc(b.status)}">${esc(b.status.replace("_", " "))}</span></td>
-      </tr>`).join("") : `<tr><td colspan="8" class="empty">No bookings match.</td></tr>`;
-  }
-
-  function renderWallets() {
-    const q = $("wq").value.trim().toLowerCase();
-    const rows = data.wallets.filter((w) => !q || [w.name, w.phone, w.email].join(" ").toLowerCase().includes(q));
-    $("wcount").textContent = `${rows.length} shown`;
-    $("wallets").innerHTML = rows.length ? rows.map((w) => `
-      <tr><td>${esc(w.name)}</td><td>${esc(w.phone)}</td><td>${esc(w.email)}</td><td><strong>${esc(naira(w.balance))}</strong></td></tr>`).join("")
-      : `<tr><td colspan="4" class="empty">No wallets match.</td></tr>`;
-  }
-
-  $("gateForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const key = $("key").value.trim();
-    $("gateErr").textContent = "";
-    try {
-      const json = await load(key);
-      sessionStorage.setItem(KEY, key);
-      show(json);
-    } catch (err) { $("gateErr").textContent = err.message; }
   });
+}
+$("kQuestions").addEventListener("change", refreshVisibility);
+$("kQuestions").addEventListener("input", refreshVisibility);
 
-  $("refresh").addEventListener("click", async () => {
-    try { show(await load(sessionStorage.getItem(KEY) || "")); }
-    catch (err) { sessionStorage.removeItem(KEY); location.reload(); }
-  });
-  $("bq").addEventListener("input", renderBookings);
-  $("wq").addEventListener("input", renderWallets);
+$("kSave").addEventListener("click", async () => {
+  if (!kForm.client) return msg($("kMsg"), "Choose a client first.", false);
+  if (!kForm.forms.length) return msg($("kMsg"), "Choose at least one form.", false);
+  if (!$("kVisit").value) return msg($("kMsg"), "Choose the visit first.", false);
+  const answers = {};
+  kForm.forms.forEach(fk => { answers[fk] = collectAnswers(fk); });
+  try {
+    const r = await api("/api/staff?action=consultation", { method: "POST", body: {
+      client_id: kForm.client.id, visit_id: $("kVisit").value, form_keys: kForm.forms, answers,
+      consent: { confirmed: $("kAgree").checked, name: $("kSignName").value }
+    } });
+    msg($("kMsg"), "Consultation saved.", true);
+    $("kQuestions").innerHTML = ""; $("kForms").querySelectorAll("input").forEach(i => i.checked = false);
+    kForm.forms = []; $("kConsent").classList.add("hidden"); $("kPanel").classList.add("hidden");
+    return r;
+  } catch (e) { msg($("kMsg"), e.message, false); }
+});
 
-  // Stay signed in for this tab only.
-  const saved = sessionStorage.getItem(KEY);
-  if (saved) load(saved).then(show).catch(() => sessionStorage.removeItem(KEY));
-})();
+/* ---------- decisions and enquiries ---------- */
+const SHARED_KEY = "shared_screening";
+const ENQ_CATEGORIES = ["Massage", "Facial treatment", "Skin treatment", "Body treatment", "Pricing", "Packages", "Other"];
+const formTitle = key => (state.forms.find(f => f.key === key) || {}).title || key;
+const DECISION_LABELS = { approve: "Approve", hold: "Hold", release: "Release hold", decline: "Decline", postpone: "Postpone", complete: "Mark completed" };
+const DECISIONS_FOR = {
+  requested: ["hold", "decline", "postpone"],
+  consent_pending: ["approve", "hold", "decline", "postpone"],
+  approved: ["complete", "hold", "decline", "postpone"],
+  held: ["release", "decline", "postpone"],
+  postponed: ["hold", "decline"],
+  declined: [], completed: []
+};
+function renderVisitServices() {
+  $("vServices").innerHTML = state.forms.filter(f => f.key !== SHARED_KEY).map(f => `<label class="opts"><input type="checkbox" value="${esc(f.key)}"> ${esc(f.title)}</label>`).join("");
+  $("vEnquiry").innerHTML = `<option value="">Choose</option>` + ENQ_CATEGORIES.map(x => `<option>${esc(x)}</option>`).join("");
+}
+$("vPurpose").addEventListener("change", () => {
+  const inquiry = $("vPurpose").value === "inquiry";
+  $("vEnqWrap").classList.toggle("hidden", !inquiry);
+  $("vServices").classList.toggle("hidden", inquiry);
+});
+$("regRows").addEventListener("change", async e => {
+  const sel = e.target.closest("[data-enq]");
+  if (!sel) return;
+  try {
+    await api("/api/staff?action=visit-update", { method: "POST", body: { id: sel.dataset.enq, enquiry_status: sel.value } });
+    msg($("regMsg"), "Enquiry updated.", true);
+  } catch (err) { msg($("regMsg"), err.message, false); loadRegister(); }
+});
+async function loadDecisions() {
+  const box = $("kDecisions"), vid = $("kVisit").value;
+  if (!vid) { box.innerHTML = ""; return; }
+  try {
+    const r = await api(`/api/staff?action=visit-services&visit_id=${encodeURIComponent(vid)}`);
+    box.innerHTML = r.services.length ? `<h3>Treatment decisions</h3>` + r.services.map(s => {
+      const consented = s.consents.some(c => c.status === "accepted");
+      const buttons = (DECISIONS_FOR[s.status] || []).filter(d => d !== "approve" || consented)
+        .map(d => `<button class="ghost" type="button" data-vs="${esc(s.id)}" data-decision="${d}">${DECISION_LABELS[d]}</button>`).join("");
+      return `<div class="q"><span class="lbl">${esc(formTitle(s.service_key))} <span class="pill">${esc(s.status.replace("_", " "))}</span></span>
+        <small class="muted">${consented ? "Consent recorded" : "No consent yet"}${s.decision_note ? " · Note: " + esc(s.decision_note) : ""}</small>
+        <div class="row"><input data-note="${esc(s.id)}" placeholder="Reason (for hold, decline or postpone)" maxlength="500">${buttons}</div></div>`;
+    }).join("") : `<p class="muted">No services booked on this visit.</p>`;
+  } catch (e) { box.innerHTML = `<p class="msg bad">${esc(e.message)}</p>`; }
+}
+$("kDecisions").addEventListener("click", async e => {
+  const b = e.target.closest("[data-decision]");
+  if (!b) return;
+  const note = $("kDecisions").querySelector(`[data-note="${b.dataset.vs}"]`)?.value.trim() || "";
+  try {
+    await api("/api/staff?action=visit-service-decision", { method: "POST", body: { visit_service_id: b.dataset.vs, decision: b.dataset.decision, note } });
+    msg($("kMsg"), "Decision saved.", true);
+    loadDecisions();
+  } catch (err) { msg($("kMsg"), err.message, false); }
+});
+
+/* ---------- overview ---------- */
+async function loadOverview() {
+  if (!can("overview")) return;
+  try {
+    const r = await api("/api/staff?action=overview");
+    $("oBookings").innerHTML = r.bookings.map(b => `<tr><td>${esc(b.preferred_date)} ${esc(String(b.preferred_time || "").slice(0, 5))}</td><td>${esc(b.customer_name)}</td><td>${esc((b.items || []).map(i => i.name).join(", "))}</td><td>${PaxAuth.naira((b.amount_kobo || 0) / 100)}</td><td>${esc(b.status)}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No bookings yet.</td></tr>`;
+    $("oWallets").innerHTML = r.wallets.map(w => `<tr><td>${esc(w.name)}</td><td>${esc(w.phone)}</td><td>${PaxAuth.naira(w.balance)}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">No wallets yet.</td></tr>`;
+  } catch (e) { $("oBookings").innerHTML = `<tr><td colspan="5" class="msg bad">${esc(e.message)}</td></tr>`; }
+}
+
+start();
 </script>
 </body>
 </html>
